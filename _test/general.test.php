@@ -7,6 +7,29 @@
  */
 class general_plugin_tabbox_test extends DokuWikiTest {
 
+    protected $pluginsEnabled = array('tabbox');
+
+    public function test_tabbox_tags_are_case_insensitive() {
+        $text = "<Tabbox First>\nFirst content\n<TABBOX Second>\nSecond content\n</tAbBoX>\n\n"
+              . "<tabbox Third>\nThird content\n</tabbox>";
+        $tags = array();
+
+        foreach (p_get_instructions($text) as $instruction) {
+            if ($instruction[0] !== 'plugin' || $instruction[1][0] !== 'tabbox') continue;
+            list($state, $match) = $instruction[1][1];
+            if ($state === DOKU_LEXER_UNMATCHED) continue;
+            $tags[] = array($state, $match);
+        }
+
+        $this->assertSame(array(
+            array(DOKU_LEXER_ENTER, '<Tabbox First>'),
+            array(DOKU_LEXER_ENTER, '<TABBOX Second>'),
+            array(DOKU_LEXER_EXIT, '</tAbBoX>'),
+            array(DOKU_LEXER_ENTER, '<tabbox Third>'),
+            array(DOKU_LEXER_EXIT, '</tabbox>'),
+        ), $tags);
+    }
+
     /**
      * Simple test to make sure the plugin.info.txt is in correct format
      */

@@ -55,13 +55,14 @@ class syntax_plugin_tabbox extends DokuWiki_Syntax_Plugin {
      * @param string $mode Parser mode
      */
     public function connectTo($mode) {
-        $this->Lexer->addEntryPattern('<tabbox.*?>(?=.*?</tabbox>)', $mode, 'plugin_tabbox');
-        $this->Lexer->addSpecialPattern('<tabbox.*?>(?=.*?</tabbox>)', 'plugin_tabbox', 'plugin_tabbox');
+        $pattern = '<(?i:tabbox).*?>(?=.*?</(?i:tabbox)>)';
+        $this->Lexer->addEntryPattern($pattern, $mode, 'plugin_tabbox');
+        $this->Lexer->addSpecialPattern($pattern, 'plugin_tabbox', 'plugin_tabbox');
     }
 
     public function postConnect() {
 
-        $this->Lexer->addExitPattern('</tabbox>', 'plugin_tabbox');
+        $this->Lexer->addExitPattern('</(?i:tabbox)>', 'plugin_tabbox');
     }
 
     /**
